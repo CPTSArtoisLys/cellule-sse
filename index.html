@@ -161,6 +161,17 @@ svg.map .divider{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1}
 .btn.ghost{border-color:var(--line);font-weight:400}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 
+.num-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:.6rem 1.2rem;margin-top:.6rem}
+.num-col h3{font-size:.95rem;margin:.3rem 0 .4rem}
+.num-col ul{list-style:none;margin:0;padding:0}
+.num-col li{display:flex;flex-direction:column;padding:.4rem 0;border-top:1px solid var(--line)}
+.num-col li span{font-size:.9rem}
+.num-col .num{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;text-decoration:none}
+.num-col .mail{font-size:.85rem;word-break:break-all}
+.cellule-officielle{margin-top:.8rem;padding:.8rem 1rem;border:2px solid var(--ink);border-radius:8px;background:var(--surface)}
+.cellule-officielle dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:.6rem 1rem;margin:.5rem 0}
+.cellule-officielle dt{font-size:.82rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.cellule-officielle dd{margin:0;font-weight:700}
 /* Tables */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
@@ -411,6 +422,15 @@ details.panel[open]>summary{margin-bottom:.6rem}
       <button class="btn ghost" type="button" id="btnAnnClear">Effacer les coordonnées de ce navigateur</button>
     </div>
     <p class="muted" id="annStatus" style="margin-top:.5rem"></p>
+    <div class="cellule-officielle">
+      <h3>Composition de la cellule de crise</h3>
+      <dl>
+        <div><dt>Décideur</dt><dd>Dr François Vandecandelaere</dd></div>
+        <div><dt>Responsable logistique</dt><dd>Mme Adèle Floret, pharmacienne</dd></div>
+        <div><dt>Responsable communication</dt><dd>Mme Jennifer Ramos, directrice de la CPTS</dd></div>
+      </dl>
+      <p class="hint">Les autres fonctions (référent médical, stocks, évaluation, référents de zone, suppléants) restent à désigner ou à confirmer ci-dessous.</p>
+    </div>
     <div class="filters">
       <div class="field grow"><label for="fa_q">Rechercher une fonction ou un nom</label><input type="search" id="fa_q" placeholder="ex. pilote, mairie, pharmacie…"></div>
       <div class="field"><label for="fa_g">Catégorie</label><select id="fa_g"></select></div>
@@ -424,6 +444,10 @@ details.panel[open]>summary{margin-bottom:.6rem}
 
 <!-- =============== RESSOURCES =============== -->
 <section class="view" id="view-ressources" hidden>
+  <div class="panel" id="numUtiles"><h2>Numéros utiles</h2>
+    <p class="hint">Touchez un numéro pour appeler depuis un téléphone. Les coordonnées personnelles restent dans l’annuaire importé.</p>
+    <div class="num-grid" id="numGrid"></div>
+  </div>
   <div class="panel"><h2>Filtrer par territoire</h2>
     <p class="hint">S’applique aux pharmacies, aux lieux d’accueil et aux moyens communaux.</p>
     <div class="filters">
@@ -444,6 +468,11 @@ details.panel[open]>summary{margin-bottom:.6rem}
   <div class="cols2">
     <div class="panel"><h2>Offre de soins de proximité</h2><p class="hint">Plan SSE CPTS Artois Lys, mai 2023. Croiser avec Rezone et Cartosanté pour l’effectif à jour.</p><div id="resSoins"></div></div>
     <div class="panel"><h2>Sources de veille</h2><p class="hint">À consulter en veille renforcée et à chaque point de situation.</p><div id="resVeille"></div></div>
+  </div>
+  <div class="panel"><h2>Élus et mairies</h2>
+    <p class="hint">Conseils municipaux issus des élections de mars 2026 (collectivite.fr, datan.fr, novembre 2026). Les directeurs des services techniques et DGS sont à recueillir auprès des mairies, puis à saisir dans l’annuaire.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Commune</th><th>Intercommunalité</th><th>Maire</th><th>Adjoints</th><th>Mairie</th></tr></thead><tbody id="elusTable"></tbody></table></div>
+    <div class="tbl-wrap" style="margin-top:.8rem"><table><thead><tr><th>Intercommunalité</th><th>Présidence</th><th>Siège</th><th>Contact</th></tr></thead><tbody id="epciTable"></tbody></table></div>
   </div>
   <div class="panel"><h2>Pharmacies du territoire</h2>
     <p class="hint">Relevé Google Maps, novembre 2026 : à vérifier avec l’Ordre des pharmaciens. Aucune officine trouvée à Calonne-sur-la-Lys, Mont-Bernanchon, Vieille-Chapelle, Festubert, Neuve-Chapelle et Lorgies.</p>
@@ -516,7 +545,7 @@ const COMMUNES = [
   {insee:"62584", nom:"Mont-Bernanchon",    pop:1359, zone:"o", zac:true,  epci:"CABBALR", lat:50.5860, lon:2.6290},
   {insee:"62454", nom:"Hinges",             pop:2452, zone:"o", zac:false, epci:"CABBALR", lat:50.5670, lon:2.6200},
   {insee:"62520", nom:"Locon",              pop:2465, zone:"o", zac:false, epci:"CABBALR", lat:50.5710, lon:2.6660},
-  {insee:"62502", nom:"Lestrem",            pop:4532, zone:"o", zac:true,  epci:"à confirmer", lat:50.6200, lon:2.6840, msp:"msp_lestrem"},
+  {insee:"62502", nom:"Lestrem",            pop:4532, zone:"o", zac:true,  epci:"CC Flandre Lys", lat:50.6200, lon:2.6840, msp:"msp_lestrem"},
   {insee:"62851", nom:"Vieille-Chapelle",   pop:778,  zone:"o", zac:false, epci:"CABBALR", lat:50.5980, lon:2.7120},
   {insee:"62252", nom:"La Couture",         pop:2764, zone:"o", zac:false, epci:"CABBALR", lat:50.5780, lon:2.7110},
   {insee:"62706", nom:"Richebourg",         pop:2622, zone:"e", zac:false, epci:"CABBALR", lat:50.5790, lon:2.7450, msp:"mm_richebourg"},
@@ -580,10 +609,10 @@ const RISKS = [
    veille:["spf","dgs","ars"], roles:["ars_dd","pharmacies"],
    actions:["Diffuser la conduite à tenir (repérage, isolement, signalement à l’ARS)","Préparer un centre de vaccination ou de dépistage (annexe 8)","Centraliser les besoins en tests, vaccins et EPI"]},
   {id:"canicule", nom:"Canicule", fam:"Climatique", orsan:"EPI-CLIM", cin:"lente", F:2, G:3,
-   veille:["meteo","ars"], roles:["mairies","ehpad","ccas"],
+   veille:["meteo","ars"], roles:["mairies","ehpad","ccas","voisins_vigilants"],
    actions:["Croiser les patientèles fragiles avec les registres canicule des CCAS","Organiser des appels ou passages chez les patients isolés","Ouvrir les cabinets comme îlots de fraîcheur si possible"]},
   {id:"froid", nom:"Grand froid, neige, verglas", fam:"Climatique", orsan:"EPI-CLIM", cin:"lente", F:2, G:2,
-   veille:["meteo","pref62"], roles:["mairies","ccas"],
+   veille:["meteo","pref62"], roles:["mairies","ccas","voisins_vigilants"],
    actions:["Prioriser les tournées infirmières et soins à domicile","Signaler aux mairies les patients isolés sans chauffage"]},
   {id:"pollution", nom:"Pic de pollution de l’air, pollens", fam:"Environnemental", orsan:"EPI-CLIM", cin:"lente", F:3, G:1,
    veille:["atmo","pollens"], roles:[],
@@ -656,17 +685,60 @@ const EHPADS = [
 /* Formulaire Jotform de recensement (équipements + référent). Vide tant qu’il n’est pas créé. */
 const RECENSEMENT_URL = "https://form.jotform.com/263171068443355";
 
+/* Élus issus des municipales de mars 2026 (collectivite.fr, datan.fr, novembre 2026).
+   Données publiques ; à revérifier auprès de chaque mairie. dst/dgs : à recueillir. */
+const ELUS = {
+ "62195":{maire:"Monique Zajac", adj:["Bruno Raeckelboom","Cindy Joly","Laurent Tison","Anne-Sophie Beaussart"], tel:"03 21 63 17 17", mail:"mairie.calonne-sur-la-lys@orange.fr", adr:"190 rue du Bois"},
+ "62584":{maire:"Marie-Claude Duhamel", adj:["Yannick Boulnot","Annie Sénéchal","Jean-Claude Messiant","Sandrine Leclercq"], tel:"03 21 57 07 42", mail:"accueilmtbernenchon@orange.fr", adr:"459 rue de la Place"},
+ "62454":{maire:"Simon Jombart", adj:["Valérie Lefebvre","Matthieu Pinchon","Alice Brogniart","Cyrille Bentivegna","Orphyse Quetiez"], tel:"03 21 57 20 77", mail:"mairie@hinges.fr", adr:"226 rue du 8-Mai"},
+ "62520":{maire:"Sylvie Rose Bariselle", adj:["Vincent Krajewski","Véronique Dupretz","Olivier Gallet","Sylvie Foulon","Denis Ansquin"], tel:"03 21 68 69 69", mail:"mairie@ville-locon.fr", adr:"75 rue Louis-Duquesne"},
+ "62502":{maire:"Jacques Hurlus", adj:["Anne Hiel","Nicolas Loisée","Yolande Pinchon","Christophe Delaval","Nathalie Domarle","Boris Dubois","Julie Loock","Philippe Pruvost"], tel:"03 21 61 30 10", mail:"contact@ville-lestrem.fr", adr:"40 place du 8-Mai-1945"},
+ "62851":{maire:"Jean-Michel Desse", adj:["Jean-François Duthoo","Dorothée Morel","Freddy Crankshaw"], tel:"03 21 26 77 79", mail:"", adr:"103 rue de la Place"},
+ "62252":{maire:"Raymond Gaquère", adj:["Isabelle Van-Landuyt","Jacques Bourel","Mélinda Guilbaut","Christophe Leclercq","Danielle Blondiaux"], tel:"03 21 26 79 23", mail:"mairie@lacouture62.fr", adr:"2 place de l’Église"},
+ "62706":{maire:"Gauthier Patoux", adj:["Marinette Crankshaw","Thierry Constanty","Aurélie Dufour","Loïc Demaretz"], tel:"03 21 61 90 30", mail:"mairie@richebourg62.fr", adr:"3-5 place du Général-de-Gaulle"},
+ "62330":{maire:"Gérard Loiseau", adj:["Vanessa Michez","Frédéric Masclet","Noëlle Minebois","Bruno Dubois"], tel:"03 21 61 80 20", mail:"mairie@festubert.fr", adr:"66 rue de Lille"},
+ "62606":{maire:"Tanguy Robiquet", adj:["Élisabeth Manowski","Philippe Penin","Liliane Jakubiak"], tel:"03 21 26 08 84", mail:"", adr:"31 rue du Bois"},
+ "62529":{maire:"Laetitia Mariini", adj:["Philippe Vaillant","Maryvonne Courcol","Fabrice Dubois"], tel:"03 21 61 93 92", mail:"mairiedelorgies@orange.fr", adr:"2 rue du Biez"},
+ "62491":{maire:"Nathalie Debaisieux", adj:["Éric Demont","Véronique Mancey","Joël Laplume","Sylvie Cousin","Laurent Verdron","Juliette Boyet","Sébastien Legillon","Élise Durieux"], tel:"03 21 27 60 98", mail:"", adr:"place du 8-Mai-1945"},
+ "62736":{maire:"Pierre-Luc Ravet", adj:["Andrée Herdin","Maxime Barbaux","Bernadette Pirlet Chevalier","Alexandre Côté","Kelly Masselus","Vincent Knockaert","Geneviève Ruckebusch","François Lefebvre"], tel:"03 21 27 64 05", mail:"mairie@sailly.info", adr:"1071 rue de la Lys"},
+ "62338":{maire:"Thierry Brement", adj:["Olivier Baillion","Christelle Delannoy","François-Xavier Cottigny","Véronique Bailleul","Arnaud Pégase","Sophie Gasnier"], tel:"03 21 65 62 40", mail:"mairie@fleurbaix.fr", adr:"19 rue Louis-Bouquet"}
+};
+const EPCIS = [
+  {id:"epci_cabbalr", nom:"Communauté d’agglomération Béthune-Bruay, Artois-Lys Romane (CABBALR)", court:"CABBALR", pres:"Olivier Gacquerre", tel:"03 21 61 50 00", mail:"contact@bethunebruay.fr", adr:"100 avenue de Londres, 62400 Béthune"},
+  {id:"epci_ccfl", nom:"Communauté de communes Flandre Lys (CCFL)", court:"CC Flandre Lys", pres:"Dorothée Bertrand", tel:"03 28 50 14 90", mail:"contact@cc-flandrelys.fr", adr:"500 rue de la Lys, 59253 La Gorgue"}
+];
+const epciOf = c => c.epci==="CABBALR" ? "epci_cabbalr" : "epci_ccfl";
+/* Numéros utiles affichés en tête de l'onglet Ressources */
+const NUMEROS = [
+  {g:"Urgences", items:[
+    {t:"SAMU – urgence médicale", n:"15"},{t:"Pompiers", n:"18"},{t:"Police / gendarmerie", n:"17"},
+    {t:"Numéro d’urgence européen", n:"112"},{t:"Urgence par SMS (sourds, malentendants)", n:"114"}]},
+  {g:"Autorités sanitaires et État", items:[
+    {t:"ARS HDF – point focal régional (24 h/24)", n:"03 62 72 77 77", m:"ars-hdf-signal@ars.sante.fr"},
+    {t:"ARS Hauts-de-France – standard", n:"0 809 402 032"},
+    {t:"Préfecture du Pas-de-Calais – standard", n:"03 21 21 20 00"},
+    {t:"Sous-préfecture de Béthune", n:"03 21 61 50 50", m:"sp-bethune@pas-de-calais.gouv.fr"},
+    {t:"Ordre des médecins du Pas-de-Calais (Béthune)", n:"03 21 63 41 80", m:"cd.62@ordre.medecin.fr"}]},
+  {g:"Gendarmerie (brigades proches)", items:[
+    {t:"Brigade de Laventie – 45 rue de Hem", n:"03 21 27 62 17"},
+    {t:"Brigade de La Couture – 333 rue de Rietz", n:"03 21 63 08 17"},
+    {t:"Brigade de Saint-Venant", n:"03 21 63 85 90"},
+    {t:"Brigade de Lillers", n:"03 21 54 24 17"}]},
+  {g:"Intercommunalités", items: EPCIS.map(e=>({t:e.court+" – standard", n:e.tel, m:e.mail}))},
+  {g:"CPTS Artois Lys", items:[{t:"Coordination de la CPTS", n:CPTS.tel, m:CPTS.mail}]}
+];
+
 /* Rôles de l'annuaire. defaut : uniquement des coordonnées institutionnelles publiques.
    Les noms et coordonnées personnelles sont importés dans l'onglet Annuaire. */
 const ROLE_GROUPS = [
   {g:"Cellule de crise CPTS", roles:[
     {id:"ref_sse", label:"Réception de l’alerte (veille SSE)", def:{tel:CPTS.tel, mail:CPTS.mailSSE}},
-    {id:"pilote", label:"Pilote de la cellule"},
+    {id:"pilote", label:"Décideur – pilote de la cellule", def:{nom:"Dr François Vandecandelaere"}},
     {id:"pilote_s", label:"Pilote – suppléant"},
-    {id:"communication", label:"Référent communication", def:{mail:CPTS.mail}},
+    {id:"communication", label:"Responsable communication", def:{nom:"Mme Jennifer Ramos, directrice de la CPTS", tel:CPTS.tel, mail:CPTS.mail}},
     {id:"medical", label:"Référent médical"},
     {id:"medical_s", label:"Référent médical – suppléant"},
-    {id:"logistique", label:"Référent logistique"},
+    {id:"logistique", label:"Responsable logistique", def:{nom:"Mme Adèle Floret, pharmacienne"}},
     {id:"logistique_s", label:"Référent logistique – suppléant"},
     {id:"stocks", label:"Référent stocks"},
     {id:"stocks_s", label:"Référent stocks – suppléant"},
@@ -695,14 +767,42 @@ const ROLE_GROUPS = [
     {id:"ch_armentieres", label:"Centre hospitalier d’Armentières"},
     {id:"samu", label:"SAMU", def:{tel:"15", tel2:"112"}},
     {id:"sdis", label:"Sapeurs-pompiers (SDIS 62)", def:{tel:"18", tel2:"112"}},
-    {id:"prefecture", label:"Préfecture du Pas-de-Calais (SIDPC)"},
-    {id:"epci", label:"Intercommunalités (CABBALR, CC Flandre Lys)"},
+    {id:"prefecture", label:"Préfecture du Pas-de-Calais (standard, SIDPC)", def:{tel:"03 21 21 20 00"}},
+    {id:"sous_pref", label:"Sous-préfecture de Béthune", def:{tel:"03 21 61 50 50", mail:"sp-bethune@pas-de-calais.gouv.fr"}},
+    {id:"ars_std", label:"ARS Hauts-de-France – standard", def:{tel:"0 809 402 032"}},
+    {id:"cdom62", label:"Ordre des médecins du Pas-de-Calais", def:{tel:"03 21 63 41 80", mail:"cd.62@ordre.medecin.fr"}},
     {id:"ccas", label:"CCAS des communes (registres canicule et grand froid)"},
     {id:"cpts_voisines", label:"CPTS voisines (Béthunois, Collines d’Artois…)"}
   ]},
   {g:"Pharmacies", roles: PHARMACIES.map(p=>({id:p.id, label:`${p.nom} (${p.commune})`, def:{tel:p.tel}}))},
   {g:"EHPAD", roles: EHPADS.map(e=>({id:e.id, label:e.nom}))},
-  {g:"Mairies", roles: COMMUNES.map(c=>({id:"mairie_"+c.insee, label:"Mairie de "+c.nom}))}
+  {g:"Sécurité et secours", roles:[
+    {id:"police", label:"Police / gendarmerie – urgence", def:{tel:"17", tel2:"112"}},
+    {id:"gend_laventie", label:"Gendarmerie – brigade de Laventie", def:{tel:"03 21 27 62 17"}},
+    {id:"gend_lacouture", label:"Gendarmerie – brigade de La Couture", def:{tel:"03 21 63 08 17"}},
+    {id:"gend_stvenant", label:"Gendarmerie – brigade de Saint-Venant", def:{tel:"03 21 63 85 90"}},
+    {id:"gend_lillers", label:"Gendarmerie – brigade de Lillers", def:{tel:"03 21 54 24 17"}},
+    {id:"urgence_sms", label:"Urgence par SMS (personnes sourdes ou malentendantes)", def:{tel:"114"}}
+  ]},
+  {g:"Dispositifs citoyens et renforts", roles:[
+    {id:"voisins_vigilants", label:"Voisins vigilants / participation citoyenne – référents par commune"},
+    {id:"staying_alive", label:"Application Staying Alive – citoyens sauveteurs (arrêt cardiaque)"},
+    {id:"pompiers_vol", label:"Sapeurs-pompiers volontaires – centres de secours du territoire"},
+    {id:"rcsc", label:"Réserves communales de sécurité civile (RCSC)"},
+    {id:"medecins_retraites", label:"Médecins retraités volontaires (liste interne CPTS)"},
+    {id:"pds_retraites", label:"Autres professionnels de santé retraités volontaires"},
+    {id:"reserve_sanitaire", label:"Réserve sanitaire (Santé publique France)"}
+  ]},
+  {g:"Intercommunalités", roles: EPCIS.flatMap(e=>[
+    {id:e.id, label:e.nom+" – standard", def:{nom:"Président·e : "+e.pres, tel:e.tel, mail:e.mail}},
+    {id:e.id+"_dgs", label:e.court+" – direction générale des services"},
+    {id:e.id+"_dst", label:e.court+" – directeur des services techniques"},
+    {id:e.id+"_crise", label:e.court+" – référent gestion de crise / PICS"}])},
+  {g:"Mairies et élus", roles: COMMUNES.flatMap(c=>{ const e=ELUS[c.insee]||{adj:[]}; return [
+    {id:"mairie_"+c.insee, label:"Mairie de "+c.nom+" – maire", def:{nom:e.maire||"", tel:e.tel||"", mail:e.mail||""}},
+    {id:"adj1_"+c.insee, label:c.nom+" – 1er adjoint", def:{nom:e.adj[0]||"", tel:e.tel||""}},
+    {id:"dgs_"+c.insee, label:c.nom+" – DGS / secrétaire de mairie", def:{tel:e.tel||""}},
+    {id:"dst_"+c.insee, label:c.nom+" – responsable des services techniques"}]; })}
 ];
 
 /* Barème de décision. Modifiable dans l'onglet Réglages (sauf la structure). */
@@ -958,22 +1058,25 @@ function contactsFor(lvl, r){
     touched.forEach(c=>{ if(c.msp) put(c.msp,"< 1 h","Structure située dans une commune touchée"); });
     put("membres","< 4 h","Diffusion de l’alerte à tous les professionnels");
     put("cpam","< 4 h","Information et appui (téléconsultation, dérogations)");
-    touched.forEach(c=>put("mairie_"+c.insee,"< 4 h","Commune touchée"));
+    touched.forEach(c=>{ put("mairie_"+c.insee,"< 4 h","Commune touchée"); put("dst_"+c.insee,"< 24 h","Services techniques de la commune"); });
     put("ch_bethune","< 4 h","Établissement de référence"); put("ch_armentieres","< 4 h","Établissement de référence"); }
   if(lvl>=4){ ["pilote_s","medical_s","logistique_s","stocks_s"].forEach(id=>put(id,"< 4 h","Relève et renfort de la cellule"));
     put("prefecture","< 4 h","Locaux, hébergement, coordination interservices");
-    put("epci","< 4 h","Centres CARE, matériel, stock d’EPI");
-    put("cpts_voisines","< 24 h","Renfort en professionnels"); }
+    [...new Set((touched.length?touched:COMMUNES).map(epciOf))].forEach(id=>{ put(id,"< 4 h","Centres CARE, matériel, stock d’EPI"); put(id+"_crise","< 4 h","Coordination intercommunale (PICS)"); });
+    put("sous_pref","< 4 h","Interlocuteur de l’État pour l’arrondissement");
+    put("cpts_voisines","< 24 h","Renfort en professionnels");
+    put("medecins_retraites","< 24 h","Renfort en soignants volontaires"); put("pds_retraites","< 24 h","Renfort en soignants volontaires"); put("reserve_sanitaire","< 24 h","Demande de renfort via l’ARS"); }
   if(lvl>=1 && r){ r.roles.forEach(k=>{
       const w = lvl>=3 ? "< 4 h" : "< 24 h";
       if(k==="mairies") touched.forEach(c=>put("mairie_"+c.insee, lvl>=3?"< 4 h":"< 24 h","Risque "+r.nom.toLowerCase()));
+      else if(k==="epci") [...new Set((touched.length?touched:COMMUNES).map(epciOf))].forEach(id=>put(id, w, "Lié au type de risque"));
       else put(k, w, "Lié au type de risque"); }); }
   if(+S.c.snp===3 || S.c.heberg || r?.cin==="rapide" && lvl>=3){ put("samu","Immédiat","Victimes ou urgences vitales : le 15 régule"); }
   return [...L.values()].sort((a,b)=>WHEN.indexOf(a.w)-WHEN.indexOf(b.w));
 }
 function roleInfo(id){
   if(id==="__emetteur") return {label:"Émetteur de l’alerte"+(S.f.org?" ("+S.f.org+")":""), nom:S.f.corr, tel:S.f.tel};
-  for(const g of ROLE_GROUPS){ const r=g.roles.find(x=>x.id===id); if(r){ const a=ANN[id]||{}; const d=r.def||{}; return {label:r.label, nom:a.nom||"", fonction:a.fonction||"", tel:a.tel||d.tel||"", tel2:a.tel2||d.tel2||"", mail:a.mail||d.mail||""}; } }
+  for(const g of ROLE_GROUPS){ const r=g.roles.find(x=>x.id===id); if(r){ const a=ANN[id]||{}; const d=r.def||{}; return {label:r.label, nom:a.nom||d.nom||"", fonction:a.fonction||"", tel:a.tel||d.tel||"", tel2:a.tel2||d.tel2||"", mail:a.mail||d.mail||""}; } }
   return {label:id};
 }
 
@@ -1199,15 +1302,15 @@ function renderAnn(){
   const n=Object.values(ANN).filter(a=>a&&(a.nom||a.tel||a.mail)).length;
   $("#annStatus").textContent = n ? `${n} fonctions renseignées dans ce navigateur.` : "Aucune coordonnée personnelle enregistrée dans ce navigateur.";
   const fa=FLT.a, active=!!(fa.q||fa.g||fa.s); let shown=0, total=0;
-  const roleOk=r=>{ const a=ANN[r.id]||{}, d=r.def||{}; const filled=!!(a.nom||a.tel||a.mail||d.tel||d.mail);
+  const roleOk=r=>{ const a=ANN[r.id]||{}, d=r.def||{}; const filled=!!(a.nom||a.tel||a.mail||d.nom||d.tel||d.mail);
     if(fa.s==="ok" && !filled) return false; if(fa.s==="todo" && filled) return false;
-    if(fa.q && !norm([r.label,a.nom,a.fonction].join(" ")).includes(norm(fa.q).trim())) return false; return true; };
+    if(fa.q && !norm([r.label,a.nom,a.fonction,(r.def||{}).nom].join(" ")).includes(norm(fa.q).trim())) return false; return true; };
   const groups=ROLE_GROUPS.map((g,gi)=>{ total+=g.roles.length; const roles=(fa.g===""||+fa.g===gi)?g.roles.filter(roleOk):[]; shown+=roles.length; return {g,gi,roles}; }).filter(x=>x.roles.length);
   $("#fa_count").textContent = active ? `${shown} fonction${shown>1?"s":""} sur ${total}` : `${total} fonctions`;
   $("#annGroups").innerHTML=(groups.length?"":`<div class="panel muted">Aucune fonction ne correspond aux filtres.</div>`)+groups.map(({g,gi,roles})=>`<details class="panel" ${(active||gi<2)?"open":""}><summary>${esc(g.g)}${active?` <span class="hint">(${roles.length})</span>`:""}</summary>
     <div class="tbl-wrap"><table><thead><tr><th>Fonction</th><th>Nom</th><th>Téléphone</th><th>Mail</th></tr></thead><tbody>
     ${roles.map(r=>{ const a=ANN[r.id]||{}, d=r.def||{}; return `<tr><td>${esc(r.label)}</td>
-      <td><input type="text" data-a="${r.id}" data-k="nom" value="${esc(a.nom||"")}" aria-label="Nom – ${esc(r.label)}"></td>
+      <td><input type="text" data-a="${r.id}" data-k="nom" value="${esc(a.nom||"")}" placeholder="${esc(d.nom||"")}" aria-label="Nom – ${esc(r.label)}"></td>
       <td><input type="tel" data-a="${r.id}" data-k="tel" value="${esc(a.tel||"")}" placeholder="${esc(d.tel||"")}" aria-label="Téléphone – ${esc(r.label)}"></td>
       <td><input type="email" data-a="${r.id}" data-k="mail" value="${esc(a.mail||"")}" placeholder="${esc(d.mail||"")}" aria-label="Mail – ${esc(r.label)}"></td></tr>`; }).join("")}
     </tbody></table></div></details>`).join("");
@@ -1258,7 +1361,26 @@ function bindRecensement(){
   $("#rc_autre").onclick=()=>{ if(!RECENSEMENT_URL){ toast("Le formulaire de recensement n’est pas encore prêt"); return; } window.open(rcLink(null),"_blank","noopener"); };
   renderRecensement();
 }
+function renderNumeros(){
+  const tl=n=>`<a class="num" href="tel:${n.replace(/\s/g,"")}">${esc(n)}</a>`;
+  $("#numGrid").innerHTML=NUMEROS.map(g=>`<div class="num-col"><h3>${esc(g.g)}</h3><ul>${g.items.map(i=>`<li><span>${esc(i.t)}</span>${tl(i.n)}${i.m?`<a class="mail" href="mailto:${esc(i.m)}">${esc(i.m)}</a>`:""}</li>`).join("")}</ul></div>`).join("")+
+   `<div class="num-col"><h3>Dispositifs citoyens</h3><ul>
+     <li><span>Staying Alive : citoyens sauveteurs alertés lors d’un arrêt cardiaque</span><a class="mail" href="https://apps.apple.com/FR/app/id403117516" target="_blank" rel="noopener">Application iPhone</a><small class="muted">Aussi sur Android. À promouvoir auprès des membres formés aux gestes qui sauvent.</small></li>
+     <li><span>Voisins vigilants / participation citoyenne</span><small class="muted">Référents à demander à chaque mairie ; à saisir dans l’annuaire.</small></li>
+     <li><span>Sapeurs-pompiers volontaires, RCSC</span><small class="muted">Effectifs RCSC du recensement CABBALR dans « Moyens communaux ».</small></li>
+     <li><span>Médecins et soignants retraités volontaires</span><small class="muted">Liste interne à constituer (formulaire volontaires), en lien avec l’Ordre.</small></li>
+   </ul></div>`;
+}
+function renderElus(){
+  const list=COMMUNES.filter(c=>comMatch(c.nom));
+  $("#elusTable").innerHTML=list.map(c=>{ const e=ELUS[c.insee]||{adj:[]};
+    return `<tr><td><b>${esc(c.nom)}</b></td><td>${esc(c.epci)}</td><td>${esc(e.maire||"—")}</td><td><small>${e.adj.map((a,i)=>`${i+1}. ${esc(a)}`).join("<br>")}</small></td>
+    <td>${e.tel?`<a href="tel:${e.tel.replace(/\s/g,"")}">${esc(e.tel)}</a>`:""}${e.mail?`<br><a href="mailto:${esc(e.mail)}">${esc(e.mail)}</a>`:""}<br><small class="muted">${esc(e.adr||"")}</small></td></tr>`; }).join("")
+    || `<tr class="empty-row"><td colspan="5">Aucune commune ne correspond aux filtres.</td></tr>`;
+  $("#epciTable").innerHTML=EPCIS.map(e=>`<tr><td><b>${esc(e.court)}</b><br><small class="muted">${esc(e.nom)}</small></td><td>${esc(e.pres)}</td><td>${esc(e.adr)}</td><td><a href="tel:${e.tel.replace(/\s/g,"")}">${esc(e.tel)}</a><br><a href="mailto:${esc(e.mail)}">${esc(e.mail)}</a></td></tr>`).join("");
+}
 function renderRes(){
+  renderNumeros(); renderElus();
   $("#resSoins").innerHTML=SOINS.map(s=>`<h3 style="margin-top:.8rem">${esc(s.t)}</h3><ul class="actions-list">${s.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`).join("");
   const groups=[["Alertes officielles",["dgs","ars","spf","pref62","pref59","fralert"]],["Météo et environnement",["meteo","vigicrues","atmo","pollens","georisques"]],["Continuité des soins",["ansm","cyber","enedis"]],["Renforts et offre de soins",["renfort","reserve","rezone","cartosante"]]];
   $("#resVeille").innerHTML=groups.map(([t,ks])=>`<h3 style="margin-top:.8rem">${t}</h3><ul class="actions-list">${ks.map(k=>`<li><a href="${VEILLE[k].u}" target="_blank" rel="noopener">${esc(VEILLE[k].t)}</a></li>`).join("")}</ul>`).join("");
